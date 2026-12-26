@@ -1,0 +1,60 @@
+<!doctype html><meta charset=utf-8><title>Ring in characters</title>
+<!-- Draws the ring: a band of polished black metal, twisted three half turns, under studio lights.
+     The band looks the same after a third of a turn, so the loop has no seam. scripts/build.py opens this page and collects the frames.
+     In the banners the ring is redrawn with code characters: each cell's brightness picks the character. The picture (avatar) keeps the metal. -->
+<style>@font-face{font-family:GM;src:url(../fonts/GeistMono-Regular.woff2)}body{margin:0;background:#222}canvas{display:block}</style>
+<body><script id=f type=x>#version 300 es
+precision highp float; out vec4 o; uniform float T,Z; uniform vec2 R,C; uniform int A;
+mat2 rt(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float map(vec3 p){p.xz*=rt(.55);p.xy*=rt(.35);p.yz*=rt(.95);p.xz*=rt(T*2.0943951);
+  float a=atan(p.z,p.x);vec2 q=vec2(length(p.xz)-1.,p.y);q*=rt(a*1.5+.6);q=abs(q)-vec2(.40,.055);
+  return (length(max(q,0.))+min(max(q.x,q.y),0.)-.05)*.62;}
+float box(float x,float c,float w,float s){return smoothstep(w+s,w-s,abs(x-c));}
+vec3 env(vec3 d){ // the studio: one large soft light above, a strip each side, a dim floor
+  float v=.006+.030*smoothstep(-.9,.9,d.y);
+  v+=1.9*box(d.y,.66,.17,.13)*box(d.x,-.05,.62,.34);
+  v+=1.15*box(d.x,.80,.055,.055)*box(d.y,-.02,.60,.35);
+  v+=.55*box(d.x,-.84,.05,.06)*box(d.y,-.1,.5,.4);
+  v+=.20*smoothstep(-.45,-1.,d.y);
+  return v*vec3(.975,.99,1.02);}
+vec3 shade(vec2 p){vec3 ro=vec3(0,0,5.2),rd=normalize(vec3(p,-2.05));vec3 bg=vec3(.0010)+vec3(.0125,.0128,.0135)*exp(-dot(p,p)*1.1);
+  float t=3.2;bool hit=false;if(dot(p,p)<.62)for(int i=0;i<150;i++){float d=map(ro+rd*t);if(d<.0005){hit=true;break;}t+=d;if(t>7.5)break;}
+  if(!hit)return bg;vec3 q=ro+rd*t;vec2 e=vec2(.0012,0);
+  vec3 N=normalize(vec3(map(q+e.xyy)-map(q-e.xyy),map(q+e.yxy)-map(q-e.yxy),map(q+e.yyx)-map(q-e.yyx)));
+  float F=.50+.50*pow(1.-max(dot(N,-rd),0.),4.);vec3 r=reflect(rd,N);
+  float oc=1.,s=.05;for(int i=0;i<20;i++){float d=map(q+N*.01+r*s);oc=min(oc,clamp(6.*d/s,0.,1.));s+=max(d,.03);}
+  return env(r)*F*mix(.12,1.,oc)+vec3(.004);}
+void main(){vec3 c=vec3(0);for(int i=0;i<A*A;i++){vec2 q=gl_FragCoord.xy+(vec2(i%A,i/A)+.5)/float(A)-.5;vec2 p=((q-.5*R)/R.y-C)/Z;c+=min(shade(p),vec3(4.));}c/=float(A*A);
+  c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h(gl_FragCoord.xy)-.5)/170.;o=vec4(c,1);}
+</script><script>
+const Q=new URLSearchParams(location.search),F=+(Q.get('frames')||1);
+// The name, drawn for this page: wide capitals, 100 units tall. [advance, outline]
+const LETTERS=[[152,'M0 100V0H26L121 75V0H142V100H116L21 25V100Z'],[168,'M0 100L64 0H92L156 100H131L116.5 77H39.5L25 100ZM50 60.5H106L78 17.5Z'],
+ [158,'M0 0H107C125 0 133 9 133 25C133 37.500 128 45.500 118 48.500C132 51 138 60 138 73C138 91 129 100 110 100H0ZM21 17.500V41H102C109.500 41 112 37 112 29.250C112 21.500 109.500 17.500 102 17.500ZM21 57.500V82.500H105C114 82.500 117 79 117 70C117 61 114 57.500 105 57.500Z'],
+ [143,'M0 0H122V17.500H21V41H116V58H21V82.500H124V100H0Z'],[144,'M0 0H122V17.500H21V41H116V58H21V82.500H124V100H0Z'],[116,'M0 0H21V82H116V100H0Z']];
+// w,h in page pixels; s: pixels per page pixel; ring: [x, y, columns, rows, cell width, cell height, letter size]; name: [cap height, x, baseline]
+// Cells sit on whole pixels and each character has one shade, so the frames repeat exactly and the files stay small.
+// lines: [text, x, baseline, colour, size]
+const WHITE='#FFF',SOFT='#D6D9DD',DIM='#9298A1';
+const SAY=['I decide what to build','and when it ships.','AI agents write most','of the code.'],PROJECTS=[['Deen.in','iPhone and Android'],['deen-prayer','Open source'],['Koop','In development']];
+const lines=(x,y,z,step,y2,gap)=>[...SAY.map((t,i)=>[t,x,y+i*step,SOFT,z]),...PROJECTS.flatMap(([n,t],i)=>[[n,x,y2+i*gap,WHITE,z],[t,x,y2+i*gap+21,DIM,z-1]])];
+const V={banner:{w:846,h:500,s:2,ring:[330,8,102,60,5,8,8.6],name:[32,32,72],lines:lines(32,130,15,24,304,58)},
+ phone:{w:326,h:668,s:3,ring:[7,64,72,42,13/3,7,7.5],name:[30.5,22,54],lines:lines(22,392,15,23,506,56)},
+ avatar:{w:512,h:512,s:2,c:[.036,-.034],z:.68}}[Q.get('v')||'banner'];
+const A=V.ring,W=V.w*V.s,H=V.h*V.s,GW=A?A[2]*10:W,GH=A?A[3]*16:H,G=Object.assign(document.createElement('canvas'),{width:GW,height:GH}),g=G.getContext('webgl2',{preserveDrawingBuffer:true}),P=g.createProgram();
+for(const[t,src]of[[g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'],[g.FRAGMENT_SHADER,f.textContent]]){const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw document.title=g.getShaderInfoLog(x);g.attachShader(P,x)}
+g.linkProgram(P);g.useProgram(P);const u=n=>g.getUniformLocation(P,n);g.uniform2f(u('R'),GW,GH);g.uniform2f(u('C'),...(V.c||[.045,-.04]));g.uniform1f(u('Z'),V.z||.85);g.uniform1i(u('A'),A?1:3);
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),K=canvas(W,H);K.style.width=V.w+'px';document.body.append(K);const k=K.getContext('2d');
+const CHARS=" .`:-=+*cs#%@",small=A&&canvas(GW,GH).getContext('2d',{willReadFrequently:true});
+function characters(){const[x,y,nx,ny,cw,ch,z]=A;small.drawImage(G,0,0);const px=small.getImageData(0,0,GW,GH).data;k.font=`600 ${z}px GM`;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let b=0;for(let q=0;q<160;q++)b+=px[((j*16+(q/10|0))*GW+i*10+q%10)*4];b=Math.max(0,(b/160/255-.125)/.78);if(b<.02)continue;const n=Math.max(1,Math.min(12,Math.pow(b,.62)*12.9|0));b=n/12;k.fillStyle=`rgba(${200+b*55|0},${204+b*51|0},${210+b*45|0},${.35+b*.65})`;k.fillText(CHARS[n],x+i*cw,y+(j+1)*ch)}}
+(async()=>{await document.fonts.load('15px GM');
+ for(let i=0;i<F;i++){g.uniform1f(u('T'),+(Q.get('t')||0)+i/F);g.drawArrays(g.TRIANGLES,0,3);k.setTransform(1,0,0,1,0,0);
+  if(!A)k.drawImage(G,0,0);
+  else{k.fillStyle='#000';k.fillRect(0,0,W,H);k.scale(V.s,V.s);characters();
+   const e=V.name[0]/100;let x=V.name[1];k.fillStyle='#F4F5F6';for(const[w,d]of LETTERS){k.save();k.translate(x,V.name[2]-V.name[0]);k.scale(e,e);k.fill(new Path2D(d),'evenodd');k.restore();x+=(w+6)*e}
+   for(const[t,x,y,c,z]of V.lines){k.font=`${z}px GM`;k.fillStyle=c;k.fillText(t,x,y)}}
+  if(Q.has('save')){const b=await new Promise(r=>K.toBlob(r,'image/png'));await fetch(`/save/${Q.get('v')}/${i}`,{method:'POST',body:b});}}
+ if(Q.has('save'))fetch('/done',{method:'POST'});})();
+</script>
