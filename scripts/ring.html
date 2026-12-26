@@ -37,7 +37,7 @@ const LETTERS=[[152,'M0 100V0H26L121 75V0H142V100H116L21 25V100Z'],[168,'M0 100L
 // Cells sit on whole pixels and each character has one shade, so the frames repeat exactly and the files stay small.
 // lines: [text, x, baseline, colour, size]
 const WHITE='#FFF',SOFT='#D6D9DD',DIM='#9298A1';
-const SAY=['I decide what to build','and when it ships.','AI agents write most','of the code.'],PROJECTS=[['Deen.in','iPhone and Android'],['deen-prayer','Open source'],['Koop','In development']];
+const SAY=['I decide what to build','and when it ships.','AI agents write most','of the code.'],PROJECTS=[['Deen.in','iPhone and Android'],['prayer-times-kit','Open source'],['Koop','In development']];
 const lines=(x,y,z,step,y2,gap)=>[...SAY.map((t,i)=>[t,x,y+i*step,SOFT,z]),...PROJECTS.flatMap(([n,t],i)=>[[n,x,y2+i*gap,WHITE,z],[t,x,y2+i*gap+21,DIM,z-1]])];
 const V={banner:{w:846,h:500,s:2,ring:[330,8,102,60,5,8,8.6],name:[32,32,72],lines:lines(32,130,15,24,304,58)},
  phone:{w:326,h:668,s:3,ring:[7,64,72,42,13/3,7,7.5],name:[30.5,22,54],lines:lines(22,392,15,23,506,56)},
