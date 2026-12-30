@@ -11,4 +11,6 @@
 **[Startdeck](https://github.com/nxbeeeel/startdeck)** &nbsp; A calm new tab page for Chrome, based on BetterTab<br>
 **[TwinDesk](https://github.com/InukaAsith/TwinDesk)** &nbsp; Contributor: fixes for the Android, Windows and Linux apps
 
-[Website](https://mohammednabeel.com) &nbsp; [LinkedIn](https://www.linkedin.com/in/mohammednabeelca) &nbsp; [X](https://x.com/NABEEL_CA7) &nbsp; [Email](mailto:hello@mohammednabeel.com) &nbsp; [Buy me a coffee](https://buymeacoffee.com/mnabeelca1k)
+[Website](https://mohammednabeel.com) &nbsp; [LinkedIn](https://www.linkedin.com/in/mohammednabeelca) &nbsp; [X](https://x.com/NABEEL_CA7) &nbsp; [Email](mailto:hello@mohammednabeel.com)
+
+<a href="https://buymeacoffee.com/mnabeelca1k"><img src="assets/buy-me-a-coffee.png" alt="Buy me a coffee" height="48"></a>
