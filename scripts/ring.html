@@ -39,12 +39,12 @@ const LETTERS=[[152,'M0 100V0H26L121 75V0H142V100H116L21 25V100Z'],[168,'M0 100L
 const WHITE='#FFF',SOFT='#D6D9DD',DIM='#9298A1';
 const SAY=['I decide what to build','and when it ships.','AI agents write most','of the code.'];
 // [name, note, logo file, logo size in characters view, brightness floor, brightness range, crop, corner of small logo]
-const PROJECTS=[['Deen.in','iPhone and Android','deenin.svg',900,.2,.6,0],['prayer-times-kit','Open source, on npm','kit.svg',860,.05,.9,0],['Koop','In development','koop.png',980,.17,.55,0],
+const PROJECTS=[['Deen.in','iPhone and Android','deenin.svg',900,.2,.6,0],['prayer-times-kit','Open source, on npm','kit.svg',860,.05,.9,0],['AI Coding Team Kit','Open source, for Claude Code','team-kit.svg',880,.05,.9,0],['Koop','In development','koop.png',980,.17,.55,0],
  ['Startdeck','New tab page, open source','startdeck.png',860,.10,.62,.03],['TwinDesk','Contributor','twindesk.png',900,.16,.5,.04]];
 const say=(x,y,step,z)=>SAY.map((t,i)=>[t,x,y+i*step,SOFT,z]);
 const list=(x,y,gap,z)=>PROJECTS.flatMap(([n,t],i)=>[[n,x,y+i*gap,WHITE,z,i],[t,x,y+i*gap+19,DIM,z-1.5,i]]);
-const V={banner:{w:846,h:500,s:2,morph:1,ring:[330,8,102,60,5,8,8.6],name:[32,32,72],lines:[...say(32,122,22,14.5),...list(78,252,49,14.5)],icons:PROJECTS.map((_,i)=>[i,32,238+i*49,34])},
- phone:{w:326,h:704,s:3,morph:1,ring:[7,64,72,42,13/3,7,7.5],name:[30.5,22,54],lines:[...say(22,386,21,14),...list(64,490,43,14)],icons:PROJECTS.map((_,i)=>[i,22,478+i*43,31])},
+const V={banner:{w:846,h:500,s:2,morph:1,ring:[330,8,102,60,5,8,8.6],name:[32,32,72],lines:[...say(32,122,22,14.5),...list(78,246,43,14.5)],icons:PROJECTS.map((_,i)=>[i,32,232+i*43,33])},
+ phone:{w:326,h:747,s:3,morph:1,ring:[7,64,72,42,13/3,7,7.5],name:[30.5,22,54],lines:[...say(22,386,21,14),...list(64,490,43,14)],icons:PROJECTS.map((_,i)=>[i,22,478+i*43,31])},
  cover:{w:800,h:200,s:2,ring:[548,2,60,32,3.75,6,5.4],zoom:1,name:[36,32,76],lines:[['Free and open source tools.',32,122,SOFT,15],['prayer-times-kit and Startdeck',32,150,DIM,15]]},
  avatar:{w:512,h:512,s:2,c:[.036,-.034],z:.68}}[Q.get('v')||'banner'];
 const A=V.ring,W=V.w*V.s,H=V.h*V.s,GW=A?A[2]*10:W,GH=A?A[3]*16:H,G=Object.assign(document.createElement('canvas'),{width:GW,height:GH}),g=G.getContext('webgl2',{preserveDrawingBuffer:true}),P=g.createProgram();
@@ -58,7 +58,7 @@ function sample(cv,lo,range){const[,,nx,ny]=A;const px=cv.getImageData(0,0,GW,GH
 const ringGrid=()=>{small.drawImage(G,0,0);return sample(small,.125,.78)};
 let logoGrids=[];
 function makeLogos(){const c=canvas(GW,GH).getContext('2d',{willReadFrequently:true});logoGrids=PROJECTS.map(([,,,size,lo,r,crop],n)=>{c.fillStyle='#000';c.fillRect(0,0,GW,GH);const z=size*GH/960,m=imgs[n],w=m.naturalWidth,h=m.naturalHeight;c.save();c.beginPath();c.roundRect((GW-z)/2,(GH-z)/2,z,z,z*.2);c.clip();crop?c.drawImage(m,w*crop,h*crop,w*(1-2*crop),h*(1-2*crop),(GW-z)/2,(GH-z)/2,z,z):c.drawImage(m,(GW-z)/2,(GH-z)/2,z,z);c.restore();return sample(c,lo,r)})}
-// Which picture shows at time p (0 to 1): ring, five logos, ring again. Each cell swaps at its own moment.
+// Which picture shows at time p (0 to 1): ring, six logos, ring again. Each cell swaps at its own moment.
 const RING=.13,STEP=(1-2*RING)/PROJECTS.length,FADE=.045;
 function grid(p){const r=ringGrid();if(!V.morph)return[r,-1];const at=n=>n<1||n>PROJECTS.length?r:logoGrids[n-1];
  const n=p<RING?0:Math.min(PROJECTS.length+1,1+Math.floor((p-RING)/STEP)),start=n?RING+(n-1)*STEP:-1,k=(p-start)/FADE;let g=at(n);

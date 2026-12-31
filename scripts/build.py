@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'assets'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-FRAMES, MS = 180, 80  # the ring, five logos and the ring again in 14 seconds, then it repeats without a seam
+FRAMES, MS = 180, 80  # the ring, six logos and the ring again in 14 seconds, then it repeats without a seam
 
 # ---------- Ring ----------
 def frames(view, n):
